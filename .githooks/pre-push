@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Pre-push: last local line of defence if a commit hook was bypassed (--no-verify).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+python3 scripts/secret_scan.py $(git ls-files)
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --redact --no-banner -c .gitleaks.toml .
+  else
+    gitleaks detect --redact -c .gitleaks.toml
+  fi
+fi

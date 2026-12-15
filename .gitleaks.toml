@@ -1,0 +1,42 @@
+title = "placement-ztcg-internship gitleaks config"
+
+# Keep all upstream gitleaks rules (AWS, GitHub, Slack, JWT, generic API keys, ...)
+[extend]
+useDefault = true
+
+# ---- Custom rules for the three required classes of leak ----
+
+[[rules]]
+id          = "ztcg-bearer-token"
+description = "HTTP bearer token (Authorization header or inline)"
+regex       = '''(?i)\bbearer\s+[a-z0-9\-._~+/]{20,}=*'''
+keywords    = ["bearer"]
+tags        = ["token", "http"]
+
+[[rules]]
+id          = "ztcg-pem-private-key"
+description = "PEM / OpenSSH / PGP private key material"
+regex       = '''-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----'''
+keywords    = ["private key"]
+tags        = ["key"]
+
+# Path-only rule: any committed .env file is a finding, regardless of content.
+[[rules]]
+id          = "ztcg-dotenv-file"
+description = "Environment file committed to the repository"
+path        = '''(^|/)\.env(\.[^/]+)?$'''
+tags        = ["env"]
+[rules.allowlist]
+paths = ['''(^|/)\.env\.(example|sample|template)$''']
+
+# Path-only rule: key / keystore containers by extension.
+[[rules]]
+id          = "ztcg-key-container-file"
+description = "Private key or keystore file committed"
+path        = '''(?i)(^|/)(id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|p12|pfx|jks|keystore|ppk|kdbx))$'''
+tags        = ["key", "file"]
+
+# ---- Global allowlist (keep tiny; every entry is attack surface) ----
+[allowlist]
+description = "Scan-tool config itself"
+paths = ['''^\.gitleaks\.toml$''']

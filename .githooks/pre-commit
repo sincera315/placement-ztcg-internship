@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Enable once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# Layer 1: dependency-free scanner (always runs, also blocks .env / key filenames)
+python3 scripts/secret_scan.py --staged
+
+# Layer 2: gitleaks, if installed (full upstream ruleset + .gitleaks.toml)
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --redact --no-banner -c .gitleaks.toml
+  else
+    gitleaks protect --staged --redact -c .gitleaks.toml
+  fi
+else
+  echo "note: gitleaks not installed; only built-in scanner ran (CI still runs gitleaks)." >&2
+fi
