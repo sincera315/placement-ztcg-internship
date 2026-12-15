@@ -72,4 +72,3 @@ All IPs are RFC 5737 documentation ranges; no credentials or tokens are ever log
 
 See [`SECURITY.md`](SECURITY.md) (scope, 2-business-day ack SLA, 90-day coordinated disclosure, safe harbor)
 and [`docs/BRANCH_PROTECTION.md`](docs/BRANCH_PROTECTION.md) (rules + `gh api` commands).
-Before publishing: replace the placeholder mailbox in `SECURITY.md` and the username in `CODEOWNERS`.

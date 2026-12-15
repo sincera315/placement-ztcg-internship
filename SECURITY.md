@@ -33,7 +33,7 @@ real user data. We still treat vulnerabilities in the tooling seriously.
 **Do not open a public issue or PR for a vulnerability.** Use either channel:
 
 1. **Preferred:** GitHub **Private Vulnerability Reporting**: *Security → Report a vulnerability* on this repository.
-2. **Email:** `security@REPLACE-ME.example` (maintainer: replace with a monitored mailbox before going public). Plain text; if you need encryption, ask for a key in a first message that contains no details.
+2. **Email:** `sincerer315@gmail.com`.
 
 Please include: affected file/commit, reproduction steps or PoC, impact, and any suggested fix.
 
