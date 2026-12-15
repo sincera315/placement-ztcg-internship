@@ -3,10 +3,16 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-# Layer 1: dependency-free scanner (always runs, also blocks .env / key filenames)
-python3 scripts/secret_scan.py --staged
+PY=""
+for c in python3 python py; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info[0]==3 else 1)" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then echo "ERROR: Python 3 not found; cannot scan. Install Python 3 and retry." >&2; exit 1; fi
 
-# Layer 2: gitleaks, if installed (full upstream ruleset + .gitleaks.toml)
+# Layer 1: dependency-free scanner (also blocks .env / key filenames)
+"$PY" scripts/secret_scan.py --staged
+
+# Layer 2: gitleaks, if installed
 if command -v gitleaks >/dev/null 2>&1; then
   if gitleaks git --help >/dev/null 2>&1; then
     gitleaks git --pre-commit --staged --redact --no-banner -c .gitleaks.toml
